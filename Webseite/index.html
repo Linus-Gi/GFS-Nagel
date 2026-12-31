@@ -16,7 +16,6 @@
       --muted: #969891;
       --lime: #d4ff85;
       --pink: #f5a9dc;
-      --radius: 22px;
     }
 
     * { box-sizing: border-box; }
@@ -25,9 +24,7 @@
       min-width: 320px;
       min-height: 100vh;
       margin: 0;
-      background:
-        radial-gradient(ellipse at 12% 0%, rgba(212, 255, 133, .055), transparent 36rem),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       letter-spacing: -.015em;
@@ -81,7 +78,6 @@
     .card {
       overflow: hidden;
       border: 1px solid var(--line);
-      border-radius: var(--radius);
       background: var(--surface);
     }
 
@@ -92,7 +88,6 @@
       min-height: 370px;
       overflow: hidden;
       place-items: center;
-      border-radius: 15px;
       background:
         linear-gradient(rgba(16, 17, 15, .6), rgba(16, 17, 15, .72)),
         url("Bilder/Hintergrund.jpg") center / cover,
@@ -111,8 +106,6 @@
       position: absolute;
       z-index: 1;
       border: 1px solid var(--lime);
-      border-radius: 10px;
-      box-shadow: 0 0 0 999px rgba(12, 13, 11, .55), 0 0 18px rgba(212, 255, 133, .18);
       pointer-events: none;
     }
 
@@ -122,7 +115,6 @@
       right: 0;
       padding: 4px 7px;
       border: 1px solid rgba(212, 255, 133, .35);
-      border-radius: 6px;
       background: rgba(16, 17, 15, .82);
       color: var(--lime);
       content: "KI-BEREICH";
@@ -139,7 +131,6 @@
       gap: 7px;
       padding: 7px 10px;
       border: 1px solid rgba(255,255,255,.13);
-      border-radius: 999px;
       background: rgba(16,17,15,.66);
       color: #e5e6df;
       font-size: 11px;
@@ -149,10 +140,9 @@
     .live-dot {
       width: 7px;
       height: 7px;
-      border-radius: 50%;
       background: #777a72;
     }
-    .live-label.active .live-dot { background: var(--lime); box-shadow: 0 0 10px var(--lime); }
+    .live-label.active .live-dot { background: var(--lime); }
 
     .camera-controls {
       display: flex;
@@ -168,7 +158,6 @@
       min-height: 40px;
       padding: 0 15px;
       border: 1px solid var(--line);
-      border-radius: 12px;
       background: var(--surface-raised);
       color: var(--text);
       cursor: pointer;
@@ -176,7 +165,7 @@
       font-weight: 650;
       transition: transform .18s ease, background .18s ease, border-color .18s ease;
     }
-    .button:hover:not(:disabled) { transform: scale(1.035); border-color: #55574f; }
+    .button:hover:not(:disabled) { border-color: #55574f; }
     .button:active:not(:disabled) { transform: scale(.985); }
     .button:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
     .button:disabled { cursor: not-allowed; opacity: .45; }
@@ -195,7 +184,6 @@
       margin: 17px 0 20px;
       padding: 15px;
       border: 1px solid #34362f;
-      border-radius: 15px;
       background: #1e201b;
     }
     .verdict-copy { display: grid; gap: 4px; }
@@ -207,8 +195,8 @@
     .score-list { display: grid; gap: 13px; }
     .score-top { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 12px; }
     .score-top span:last-child { color: #c7c8c1; font-variant-numeric: tabular-nums; }
-    .track { height: 5px; overflow: hidden; border-radius: 8px; background: #33342f; }
-    .fill { width: 0; height: 100%; border-radius: inherit; transition: width .25s ease; }
+    .track { height: 5px; overflow: hidden; background: #33342f; }
+    .fill { width: 0; height: 100%; transition: width .25s ease; }
     .fill.nail { background: var(--pink); }
     .fill.screw { background: var(--lime); }
     .fill.empty { background: #b9afff; }
@@ -230,14 +218,12 @@
       height: 105px;
       overflow: hidden;
       border: 1px solid #343530;
-      border-radius: 13px;
       background: #282925;
     }
     .object img { width: 100%; height: 100%; object-fit: cover; opacity: .72; }
     .object-empty {
       display: grid;
       place-items: center;
-      background: radial-gradient(circle at center, #34342f, #252622 70%);
       color: #c5c0ef;
       font-size: 28px;
     }
@@ -249,7 +235,6 @@
       left: 7px;
       padding: 6px 8px;
       border: 1px solid rgba(255,255,255,.13);
-      border-radius: 8px;
       background: rgba(16,17,15,.75);
       font-size: 11px;
       font-weight: 600;
@@ -345,7 +330,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
   <script>
     (() => {
-      const MODEL_URL = "../KI%20Modell/Das%20Modell/";
+      const MODEL_URL = "../Das%20Modell/";
       const CONFIDENCE_THRESHOLD = 0.8;
       const video = document.getElementById("camera-feed");
       const cameraFrame = document.querySelector(".camera-frame");
