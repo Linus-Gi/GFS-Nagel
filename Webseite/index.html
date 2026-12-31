@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <title>Schraube oder Nagel?</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10110f;
+      --surface: #191a18;
+      --surface-raised: #20211f;
+      --line: #30312e;
+      --text: #f1f0eb;
+      --muted: #969891;
+      --lime: #d4ff85;
+      --pink: #f5a9dc;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(212, 255, 133, .055), transparent 36rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: -.015em;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 30px 0 24px;
+    }
+
+    .live-label, .object-heading {
+      display: flex;
+      align-items: center;
+    }
+
+    .intro { max-width: 600px; margin-bottom: 30px; }
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--lime);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(38px, 6vw, 64px);
+      font-weight: 580;
+      letter-spacing: -.065em;
+      line-height: .99;
+    }
+
+    .intro-copy {
+      max-width: 435px;
+      margin: 17px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(285px, .9fr);
+      gap: 14px;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .camera-card { padding: 12px; }
+    .camera-frame {
+      position: relative;
+      display: grid;
+      min-height: 370px;
+      overflow: hidden;
+      place-items: center;
+      border-radius: 15px;
+      background:
+        linear-gradient(rgba(16, 17, 15, .6), rgba(16, 17, 15, .72)),
+        url("Bilder/Hintergrund.jpg") center / cover,
+        #252622;
+    }
+
+    #camera-feed {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform: scaleX(-1);
+    }
+
+    .crop-overlay {
+      position: absolute;
+      z-index: 1;
+      border: 1px solid var(--lime);
+      border-radius: 10px;
+      box-shadow: 0 0 0 999px rgba(12, 13, 11, .55), 0 0 18px rgba(212, 255, 133, .18);
+      pointer-events: none;
+    }
+
+    .crop-overlay::after {
+      position: absolute;
+      top: -23px;
+      right: 0;
+      padding: 4px 7px;
+      border: 1px solid rgba(212, 255, 133, .35);
+      border-radius: 6px;
+      background: rgba(16, 17, 15, .82);
+      color: var(--lime);
+      content: "KI-BEREICH";
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .live-label {
+      position: absolute;
+      z-index: 2;
+      top: 13px;
+      left: 13px;
+      gap: 7px;
+      padding: 7px 10px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 999px;
+      background: rgba(16,17,15,.66);
+      color: #e5e6df;
+      font-size: 11px;
+      backdrop-filter: blur(8px);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #777a72;
+    }
+    .live-label.active .live-dot { background: var(--lime); box-shadow: 0 0 10px var(--lime); }
+
+    .camera-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 3px 2px;
+    }
+
+    .camera-note { color: var(--muted); font-size: 12px; }
+    .controls { display: flex; gap: 8px; }
+
+    .button {
+      min-height: 40px;
+      padding: 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-raised);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 650;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .button:hover:not(:disabled) { transform: scale(1.035); border-color: #55574f; }
+    .button:active:not(:disabled) { transform: scale(.985); }
+    .button:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+    .button:disabled { cursor: not-allowed; opacity: .45; }
+    .button.primary { border-color: var(--lime); background: var(--lime); color: #171912; }
+    .button.primary:hover:not(:disabled) { background: #e0ffad; }
+
+    .side-column { display: grid; grid-template-rows: 1fr auto; gap: 14px; }
+    .result-card { padding: 21px; }
+    .result-title { margin: 0; font-size: 21px; font-weight: 580; letter-spacing: -.04em; }
+    .verdict {
+      display: flex;
+      min-height: 90px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 17px 0 20px;
+      padding: 15px;
+      border: 1px solid #34362f;
+      border-radius: 15px;
+      background: #1e201b;
+    }
+    .verdict-copy { display: grid; gap: 4px; }
+    .verdict-value { font-size: 25px; font-weight: 650; letter-spacing: -.05em; }
+    .verdict-value.uncertain { color: var(--pink); }
+    .verdict-value.confident { color: var(--lime); }
+
+    .object-heading { justify-content: space-between; }
+    .score-list { display: grid; gap: 13px; }
+    .score-top { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 12px; }
+    .score-top span:last-child { color: #c7c8c1; font-variant-numeric: tabular-nums; }
+    .track { height: 5px; overflow: hidden; border-radius: 8px; background: #33342f; }
+    .fill { width: 0; height: 100%; border-radius: inherit; transition: width .25s ease; }
+    .fill.nail { background: var(--pink); }
+    .fill.screw { background: var(--lime); }
+    .fill.empty { background: #b9afff; }
+    .threshold {
+      margin: 16px 0 0;
+      padding-top: 13px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .objects-card { padding: 17px; }
+    .object-heading { margin-bottom: 13px; }
+    .object-heading h2 { margin: 0; font-size: 13px; font-weight: 600; }
+    .object-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .object {
+      position: relative;
+      height: 105px;
+      overflow: hidden;
+      border: 1px solid #343530;
+      border-radius: 13px;
+      background: #282925;
+    }
+    .object img { width: 100%; height: 100%; object-fit: cover; opacity: .72; }
+    .object-empty {
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at center, #34342f, #252622 70%);
+      color: #c5c0ef;
+      font-size: 28px;
+    }
+    .object-empty .object-name { color: var(--text); font-size: 10px; }
+    .object-name {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      left: 7px;
+      padding: 6px 8px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 8px;
+      background: rgba(16,17,15,.75);
+      font-size: 11px;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+
+    .error-message {
+      display: none;
+      margin: 12px 3px 0;
+      color: var(--pink);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .error-message.visible { display: block; }
+    @media (max-width: 760px) {
+      .page { width: min(100% - 28px, 560px); padding-top: 19px; }
+      .grid { grid-template-columns: 1fr; }
+      .side-column { grid-template-rows: auto auto; }
+      .camera-frame { min-height: min(62vh, 430px); }
+      .camera-controls { align-items: flex-start; flex-direction: column; }
+      .controls { width: 100%; }
+      .controls .button { flex: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">GFS von Leon und Linus</p>
+      <h1 id="page-title">Nagel oder<br>Schraube?</h1>
+      <p class="intro-copy">Halte einen Gegenstand vor die Kamera. Das Modell schätzt live, was es erkennt — und sagt Bescheid, wenn es sich nicht sicher ist.</p>
+    </section>
+
+    <section class="grid" aria-label="Kamera und Erkennung">
+      <div class="card camera-card">
+        <div class="camera-frame">
+          <video id="camera-feed" autoplay muted playsinline hidden aria-label="Live-Kamerabild"></video>
+          <div class="crop-overlay" id="crop-overlay" hidden aria-hidden="true"></div>
+          <div class="live-label" id="live-label"><span class="live-dot"></span><span id="live-text">Kamera aus</span></div>
+        </div>
+        <div class="camera-controls">
+          <span class="camera-note" id="camera-note">Erkennung: 60 % breit, 75 % hoch, unten mittig · Bild bleibt lokal.</span>
+          <div class="controls">
+            <button class="button primary" id="start-button" type="button">Kamera starten</button>
+            <button class="button" id="stop-button" type="button" disabled>Kamera stoppen</button>
+          </div>
+        </div>
+        <p class="error-message" id="error-message" role="alert"></p>
+      </div>
+
+      <div class="side-column">
+        <section class="card result-card" aria-live="polite">
+          <h2 class="result-title">Was sehe ich?</h2>
+          <div class="verdict">
+            <div class="verdict-copy">
+              <strong class="verdict-value" id="verdict">Warte auf Kamera</strong>
+            </div>
+          </div>
+          <div class="score-list">
+            <div>
+              <div class="score-top"><span>Nagel</span><span id="nail-value">— %</span></div>
+              <div class="track" role="progressbar" aria-label="Wahrscheinlichkeit Nagel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill nail" id="nail-fill"></div></div>
+            </div>
+            <div>
+              <div class="score-top"><span>Schraube</span><span id="screw-value">— %</span></div>
+              <div class="track" role="progressbar" aria-label="Wahrscheinlichkeit Schraube" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill screw" id="screw-fill"></div></div>
+            </div>
+            <div>
+              <div class="score-top"><span>Leer</span><span id="empty-value">— %</span></div>
+              <div class="track" role="progressbar" aria-label="Wahrscheinlichkeit kein Objekt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill empty" id="empty-fill"></div></div>
+            </div>
+          </div>
+          <p class="threshold">Erst über 80 % Sicherheit zählt die Erkennung als sicher.</p>
+        </section>
+
+        <section class="card objects-card" aria-label="Die drei Objektklassen">
+          <div class="object-heading"><h2>Das sucht die KI</h2></div>
+          <div class="object-list">
+            <div class="object"><img src="Bilder/Nagel.png" alt="Beispielbild eines Nagels"><span class="object-name">Nagel</span></div>
+            <div class="object"><img src="Bilder/Schraube.png" alt="Beispielbild einer Schraube"><span class="object-name">Schraube</span></div>
+            <div class="object object-empty" aria-label="Kein Objekt"><span aria-hidden="true">∅</span><span class="object-name">Leer · kein Objekt</span></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+  <script>
+    (() => {
+      const MODEL_URL = "../KI%20Modell/Das%20Modell/";
+      const CONFIDENCE_THRESHOLD = 0.8;
+      const video = document.getElementById("camera-feed");
+      const cameraFrame = document.querySelector(".camera-frame");
+      const cropOverlay = document.getElementById("crop-overlay");
+      const cropCanvas = document.createElement("canvas");
+      const cropContext = cropCanvas.getContext("2d");
+      const startButton = document.getElementById("start-button");
+      const stopButton = document.getElementById("stop-button");
+      const liveLabel = document.getElementById("live-label");
+      const liveText = document.getElementById("live-text");
+      const errorMessage = document.getElementById("error-message");
+      const verdict = document.getElementById("verdict");
+      let model;
+      let stream;
+      let running = false;
+      let predicting = false;
+      let generation = 0;
+
+      function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.classList.add("visible");
+      }
+
+      function clearError() {
+        errorMessage.textContent = "";
+        errorMessage.classList.remove("visible");
+      }
+
+      function setProbability(key, probability) {
+        const percent = Math.round(probability * 100);
+        document.getElementById(key + "-value").textContent = percent + " %";
+        const fill = document.getElementById(key + "-fill");
+        fill.style.width = percent + "%";
+        const track = fill.parentElement;
+        track.setAttribute("aria-valuenow", String(percent));
+      }
+
+      function updateResult(predictions) {
+        const nail = predictions.find((item) => item.className.toLowerCase() === "nagel");
+        const screw = predictions.find((item) => item.className.toLowerCase() === "schraube");
+        const empty = predictions.find((item) => ["warten auf teil", "leer", "kein objekt"].includes(item.className.trim().toLowerCase()));
+        if (!nail || !screw || !empty) {
+          throw new Error("Das Modell muss die Klassen „Nagel“, „Schraube“ und „Warten auf Teil“ enthalten.");
+        }
+
+        setProbability("nail", nail.probability);
+        setProbability("screw", screw.probability);
+        setProbability("empty", empty.probability);
+        const winner = [nail, screw, empty].reduce((best, item) => item.probability > best.probability ? item : best);
+        const isConfident = winner.probability > CONFIDENCE_THRESHOLD;
+        const winnerLabel = winner === empty ? "Leer" : winner.className;
+        verdict.textContent = isConfident ? winnerLabel : "Unsicher";
+        verdict.classList.toggle("confident", isConfident);
+        verdict.classList.toggle("uncertain", !isConfident);
+      }
+
+      function getDetectionCrop() {
+        const sourceWidth = video.videoWidth;
+        const sourceHeight = video.videoHeight;
+        const cropWidth = sourceWidth * 0.6;
+        const cropHeight = sourceHeight * 0.75;
+        const cropX = (sourceWidth - cropWidth) / 2;
+        const cropY = sourceHeight - cropHeight;
+
+        cropCanvas.width = Math.round(cropWidth);
+        cropCanvas.height = Math.round(cropHeight);
+        cropContext.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, cropCanvas.width, cropCanvas.height);
+        return cropCanvas;
+      }
+
+      function positionCropOverlay() {
+        if (!video.videoWidth || !video.videoHeight) return;
+
+        const frame = cameraFrame.getBoundingClientRect();
+        const scale = Math.min(frame.width / video.videoWidth, frame.height / video.videoHeight);
+        const imageWidth = video.videoWidth * scale;
+        const imageHeight = video.videoHeight * scale;
+        const offsetX = (frame.width - imageWidth) / 2;
+        const offsetY = (frame.height - imageHeight) / 2;
+
+        cropOverlay.style.left = (offsetX + imageWidth * 0.2) + "px";
+        cropOverlay.style.top = (offsetY + imageHeight * 0.25) + "px";
+        cropOverlay.style.width = imageWidth * 0.6 + "px";
+        cropOverlay.style.height = imageHeight * 0.75 + "px";
+      }
+
+      async function predictLoop(runId) {
+        if (!running || runId !== generation) return;
+
+        if (!predicting && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+          predicting = true;
+          try {
+            updateResult(await model.predict(getDetectionCrop()));
+          } catch (error) {
+            running = false;
+            showError("Die Erkennung ist fehlgeschlagen: " + error.message);
+            stopCamera();
+            return;
+          } finally {
+            predicting = false;
+          }
+        }
+
+        if (running && runId === generation) {
+          window.setTimeout(() => predictLoop(runId), 120);
+        }
+      }
+
+      async function startCamera() {
+        clearError();
+        startButton.disabled = true;
+        liveText.textContent = "Modell lädt …";
+
+        try {
+          if (!window.isSecureContext) {
+            throw new Error("Die Kamera braucht eine sichere Verbindung. Öffne die Seite über localhost (z. B. mit VS Code Live Server) oder HTTPS.");
+          }
+          if (!window.tmImage) {
+            throw new Error("Das KI-Script konnte nicht geladen werden. Prüfe deine Internetverbindung und lade die Seite erneut.");
+          }
+
+          if (!model) {
+            model = await window.tmImage.load(MODEL_URL + "model.json", MODEL_URL + "metadata.json");
+          }
+
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" } },
+            audio: false
+          });
+          video.srcObject = stream;
+          await video.play();
+          video.hidden = false;
+          cropOverlay.hidden = false;
+          positionCropOverlay();
+          running = true;
+          generation += 1;
+          liveLabel.classList.add("active");
+          liveText.textContent = "Live";
+          startButton.disabled = true;
+          stopButton.disabled = false;
+          predictLoop(generation);
+        } catch (error) {
+          stopCamera();
+          const message = error.name === "NotAllowedError"
+            ? "Der Kamerazugriff wurde blockiert. Erlaube den Zugriff im Browser und versuche es erneut."
+            : error.name === "NotFoundError"
+              ? "Es wurde keine Kamera gefunden."
+              : error.message || "Kamera oder Modell konnten nicht gestartet werden.";
+          showError(message);
+          liveText.textContent = "Kamera aus";
+        } finally {
+          if (!running) startButton.disabled = false;
+        }
+      }
+
+      function stopCamera() {
+        running = false;
+        generation += 1;
+        if (stream) {
+          stream.getTracks().forEach((track) => track.stop());
+          stream = undefined;
+        }
+        video.srcObject = null;
+        video.hidden = true;
+        cropOverlay.hidden = true;
+        liveLabel.classList.remove("active");
+        liveText.textContent = "Kamera aus";
+        startButton.disabled = false;
+        stopButton.disabled = true;
+        if (!errorMessage.classList.contains("visible")) {
+          verdict.textContent = "Warte auf Kamera";
+          verdict.classList.remove("confident", "uncertain");
+          document.getElementById("nail-value").textContent = "— %";
+          document.getElementById("screw-value").textContent = "— %";
+          document.getElementById("empty-value").textContent = "— %";
+          document.getElementById("nail-fill").style.width = "0";
+          document.getElementById("screw-fill").style.width = "0";
+          document.getElementById("empty-fill").style.width = "0";
+          document.querySelectorAll(".track").forEach((track) => track.setAttribute("aria-valuenow", "0"));
+        }
+      }
+
+      window.addEventListener("resize", positionCropOverlay);
+      startButton.addEventListener("click", startCamera);
+      stopButton.addEventListener("click", () => {
+        clearError();
+        stopCamera();
+      });
+      window.addEventListener("pagehide", stopCamera);
+    })();
+  </script>
+</body>
+</html>
