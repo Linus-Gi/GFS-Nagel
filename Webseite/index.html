@@ -157,12 +157,11 @@
     .camera-controls {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 14px;
       padding: 14px 3px 2px;
     }
 
-    .camera-note { color: var(--muted); font-size: 12px; }
     .controls { display: flex; gap: 8px; }
 
     .button {
@@ -296,7 +295,6 @@
           <div class="live-label" id="live-label"><span class="live-dot"></span><span id="live-text">Kamera aus</span></div>
         </div>
         <div class="camera-controls">
-          <span class="camera-note" id="camera-note">Erkennung: 60 % breit, 75 % hoch, unten mittig · Bild bleibt lokal.</span>
           <div class="controls">
             <button class="button primary" id="start-button" type="button">Kamera starten</button>
             <button class="button" id="stop-button" type="button" disabled>Kamera stoppen</button>
