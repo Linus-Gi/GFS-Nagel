@@ -3,18 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10110f">
+  <meta name="theme-color" content="#898989">
   <title>Schraube oder Nagel?</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #10110f;
+      --bg: #898989;
       --surface: #191a18;
       --surface-raised: #20211f;
       --line: #30312e;
       --text: #f1f0eb;
       --muted: #969891;
-      --lime: #d4ff85;
+      --accent: #b8c8d2;
+      --accent-strong: #18232b;
       --pink: #f5a9dc;
     }
 
@@ -25,7 +26,7 @@
       min-height: 100vh;
       margin: 0;
       background: var(--bg);
-      color: var(--text);
+      color: #202124;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       letter-spacing: -.015em;
     }
@@ -38,7 +39,7 @@
       padding: 30px 0 24px;
     }
 
-    .live-label, .object-heading {
+    .status {
       display: flex;
       align-items: center;
     }
@@ -46,7 +47,7 @@
     .intro { max-width: 600px; margin-bottom: 30px; }
     .eyebrow {
       margin: 0 0 14px;
-      color: var(--lime);
+      color: var(--accent-strong);
       font-size: 11px;
       font-weight: 700;
       letter-spacing: .14em;
@@ -64,12 +65,12 @@
     .intro-copy {
       max-width: 435px;
       margin: 17px 0 0;
-      color: var(--muted);
+      color: #202124;
       font-size: 15px;
       line-height: 1.65;
     }
 
-    .grid {
+    .layout {
       display: grid;
       grid-template-columns: minmax(0, 1.5fr) minmax(285px, .9fr);
       gap: 14px;
@@ -79,19 +80,17 @@
       overflow: hidden;
       border: 1px solid var(--line);
       background: var(--surface);
+      color: var(--text);
     }
 
-    .camera-card { padding: 12px; }
-    .camera-frame {
+    .camera { padding: 12px; }
+    .frame {
       position: relative;
       display: grid;
       min-height: 370px;
       overflow: hidden;
       place-items: center;
-      background:
-        linear-gradient(rgba(16, 17, 15, .6), rgba(16, 17, 15, .72)),
-        url("Bilder/Hintergrund.jpg") center / cover,
-        #252622;
+      background: url("Bilder/Hintergrund.jpg") center / cover;
     }
 
     #camera-feed {
@@ -102,28 +101,28 @@
       transform: scaleX(-1);
     }
 
-    .crop-overlay {
+    .scan {
       position: absolute;
       z-index: 1;
-      border: 1px solid var(--lime);
+      border: 1px solid var(--accent);
       pointer-events: none;
     }
 
-    .crop-overlay::after {
+    .scan::after {
       position: absolute;
       top: -23px;
       right: 0;
       padding: 4px 7px;
-      border: 1px solid rgba(212, 255, 133, .35);
+      border: 1px solid rgba(184, 200, 210, .35);
       background: rgba(16, 17, 15, .82);
-      color: var(--lime);
-      content: "KI-BEREICH";
+      color: var(--accent);
+      content: "ERKENNUNGSBEREICH";
       font-size: 9px;
       font-weight: 700;
       letter-spacing: .08em;
     }
 
-    .live-label {
+    .status {
       position: absolute;
       z-index: 2;
       top: 13px;
@@ -131,28 +130,25 @@
       gap: 7px;
       padding: 7px 10px;
       border: 1px solid rgba(255,255,255,.13);
-      background: rgba(16,17,15,.66);
+      background: #10110f;
       color: #e5e6df;
       font-size: 11px;
-      backdrop-filter: blur(8px);
     }
 
-    .live-dot {
+    .status-dot {
       width: 7px;
       height: 7px;
       background: #777a72;
     }
-    .live-label.active .live-dot { background: var(--lime); }
+    .status.active .status-dot { background: var(--accent); }
 
-    .camera-controls {
+    .actions {
       display: flex;
       align-items: center;
       justify-content: flex-end;
       gap: 14px;
       padding: 14px 3px 2px;
     }
-
-    .controls { display: flex; gap: 8px; }
 
     .button {
       min-height: 40px;
@@ -163,18 +159,14 @@
       cursor: pointer;
       font-size: 12px;
       font-weight: 650;
-      transition: transform .18s ease, background .18s ease, border-color .18s ease;
     }
-    .button:hover:not(:disabled) { border-color: #55574f; }
-    .button:active:not(:disabled) { transform: scale(.985); }
-    .button:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+    .button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .button:disabled { cursor: not-allowed; opacity: .45; }
-    .button.primary { border-color: var(--lime); background: var(--lime); color: #171912; }
-    .button.primary:hover:not(:disabled) { background: #e0ffad; }
+    .button.primary { border-color: var(--accent); background: var(--accent); color: #171912; }
 
-    .side-column { display: grid; grid-template-rows: 1fr auto; gap: 14px; }
-    .result-card { padding: 21px; }
-    .result-title { margin: 0; font-size: 21px; font-weight: 580; letter-spacing: -.04em; }
+    .side { display: grid; grid-template-rows: 1fr auto; gap: 14px; }
+    .results { padding: 21px; }
+    .section-title { margin: 0; font-size: 21px; font-weight: 580; letter-spacing: -.04em; }
     .verdict {
       display: flex;
       min-height: 90px;
@@ -186,21 +178,19 @@
       border: 1px solid #34362f;
       background: #1e201b;
     }
-    .verdict-copy { display: grid; gap: 4px; }
     .verdict-value { font-size: 25px; font-weight: 650; letter-spacing: -.05em; }
     .verdict-value.uncertain { color: var(--pink); }
-    .verdict-value.confident { color: var(--lime); }
+    .verdict-value.confident { color: var(--accent); }
 
-    .object-heading { justify-content: space-between; }
-    .score-list { display: grid; gap: 13px; }
-    .score-top { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 12px; }
-    .score-top span:last-child { color: #c7c8c1; font-variant-numeric: tabular-nums; }
+    .scores { display: grid; gap: 13px; }
+    .score-label { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 12px; }
+    .score-label span:last-child { color: #c7c8c1; font-variant-numeric: tabular-nums; }
     .track { height: 5px; overflow: hidden; background: #33342f; }
-    .fill { width: 0; height: 100%; transition: width .25s ease; }
+    .fill { width: 0; height: 100%; }
     .fill.nail { background: var(--pink); }
-    .fill.screw { background: var(--lime); }
+    .fill.screw { background: var(--accent); }
     .fill.empty { background: #b9afff; }
-    .threshold {
+    .hint {
       margin: 16px 0 0;
       padding-top: 13px;
       border-top: 1px solid var(--line);
@@ -209,26 +199,25 @@
       line-height: 1.5;
     }
 
-    .objects-card { padding: 17px; }
-    .object-heading { margin-bottom: 13px; }
-    .object-heading h2 { margin: 0; font-size: 13px; font-weight: 600; }
-    .object-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .object {
+    .examples { padding: 17px; }
+    .examples .section-title { margin-bottom: 13px; }
+    .examples-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .example {
       position: relative;
       height: 105px;
       overflow: hidden;
       border: 1px solid #343530;
       background: #282925;
     }
-    .object img { width: 100%; height: 100%; object-fit: cover; opacity: .72; }
-    .object-empty {
+    .example img { width: 100%; height: 100%; object-fit: cover; opacity: .72; }
+    .example.empty {
       display: grid;
       place-items: center;
-      color: #c5c0ef;
+      color: var(--accent);
       font-size: 28px;
     }
-    .object-empty .object-name { color: var(--text); font-size: 10px; }
-    .object-name {
+    .empty .caption { color: var(--text); font-size: 10px; }
+    .caption {
       position: absolute;
       right: 7px;
       bottom: 7px;
@@ -238,91 +227,82 @@
       background: rgba(16,17,15,.75);
       font-size: 11px;
       font-weight: 600;
-      backdrop-filter: blur(6px);
     }
 
-    .error-message {
+    .error {
       display: none;
       margin: 12px 3px 0;
       color: var(--pink);
       font-size: 12px;
       line-height: 1.5;
     }
-    .error-message.visible { display: block; }
+    .error.visible { display: block; }
     @media (max-width: 760px) {
       .page { width: min(100% - 28px, 560px); padding-top: 19px; }
-      .grid { grid-template-columns: 1fr; }
-      .side-column { grid-template-rows: auto auto; }
-      .camera-frame { min-height: min(62vh, 430px); }
-      .camera-controls { align-items: flex-start; flex-direction: column; }
-      .controls { width: 100%; }
-      .controls .button { flex: 1; }
+      .layout { grid-template-columns: 1fr; }
+      .side { grid-template-rows: auto auto; }
+      .frame { min-height: min(62vh, 430px); }
+      .actions { justify-content: stretch; }
+      .actions .button { flex: 1; }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
-    }
   </style>
 </head>
 <body>
   <main class="page">
-    <section class="intro" aria-labelledby="page-title">
+    <header class="intro">
       <p class="eyebrow">GFS von Leon und Linus</p>
       <h1 id="page-title">Nagel oder<br>Schraube?</h1>
-      <p class="intro-copy">Halte einen Gegenstand vor die Kamera. Das Modell schätzt live, was es erkennt — und sagt Bescheid, wenn es sich nicht sicher ist.</p>
-    </section>
+      <p class="intro-copy">Zeig der Kamera einen Nagel oder eine Schraube. Die Erkennung läuft live.</p>
+    </header>
 
-    <section class="grid" aria-label="Kamera und Erkennung">
-      <div class="card camera-card">
-        <div class="camera-frame">
-          <video id="camera-feed" autoplay muted playsinline hidden aria-label="Live-Kamerabild"></video>
-          <div class="crop-overlay" id="crop-overlay" hidden aria-hidden="true"></div>
-          <div class="live-label" id="live-label"><span class="live-dot"></span><span id="live-text">Kamera aus</span></div>
+    <div class="layout">
+      <div class="card camera">
+        <div class="frame" id="camera-frame">
+          <video id="camera-feed" autoplay muted playsinline hidden></video>
+          <div class="scan" id="crop-overlay" hidden></div>
+          <div class="status" id="live-label"><span class="status-dot"></span><span id="live-text">Kamera aus</span></div>
         </div>
-        <div class="camera-controls">
-          <div class="controls">
-            <button class="button primary" id="start-button" type="button">Kamera starten</button>
-            <button class="button" id="stop-button" type="button" disabled>Kamera stoppen</button>
-          </div>
+        <div class="actions">
+          <button class="button primary" id="start-button" type="button">Kamera starten</button>
+          <button class="button" id="stop-button" type="button" disabled>Kamera stoppen</button>
         </div>
-        <p class="error-message" id="error-message" role="alert"></p>
+        <p class="error" id="error-message"></p>
       </div>
 
-      <div class="side-column">
-        <section class="card result-card" aria-live="polite">
-          <h2 class="result-title">Was sehe ich?</h2>
+      <aside class="side">
+        <section class="card results">
+          <h2 class="section-title">Erkennung</h2>
           <div class="verdict">
-            <div class="verdict-copy">
-              <strong class="verdict-value" id="verdict">Warte auf Kamera</strong>
-            </div>
+            <strong class="verdict-value" id="verdict">Warte auf Kamera</strong>
           </div>
-          <div class="score-list">
-            <div>
-              <div class="score-top"><span>Nagel</span><span id="nail-value">— %</span></div>
-              <div class="track" role="progressbar" aria-label="Wahrscheinlichkeit Nagel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill nail" id="nail-fill"></div></div>
-            </div>
-            <div>
-              <div class="score-top"><span>Schraube</span><span id="screw-value">— %</span></div>
-              <div class="track" role="progressbar" aria-label="Wahrscheinlichkeit Schraube" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill screw" id="screw-fill"></div></div>
-            </div>
-            <div>
-              <div class="score-top"><span>Leer</span><span id="empty-value">— %</span></div>
-              <div class="track" role="progressbar" aria-label="Wahrscheinlichkeit kein Objekt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill empty" id="empty-fill"></div></div>
-            </div>
+          <div class="scores">
+            <section class="score">
+              <div class="score-label"><span>Nagel</span><span id="nail-value"></span></div>
+              <div class="track"><div class="fill nail" id="nail-fill"></div></div>
+            </section>
+            <section class="score">
+              <div class="score-label"><span>Schraube</span><span id="screw-value"></span></div>
+              <div class="track"><div class="fill screw" id="screw-fill"></div></div>
+            </section>
+            <section class="score">
+              <div class="score-label"><span>Leer</span><span id="empty-value"></span></div>
+              <div class="track"><div class="fill empty" id="empty-fill"></div></div>
+            </section>
           </div>
-          <p class="threshold">Erst über 80 % Sicherheit zählt die Erkennung als sicher.</p>
+          <p class="hint">Bei mehr als 80 % Sicherheit gilt die Erkennung als sicher.</p>
         </section>
 
-        <section class="card objects-card" aria-label="Die drei Objektklassen">
-          <div class="object-heading"><h2>Das sucht die KI</h2></div>
-          <div class="object-list">
-            <div class="object"><img src="Bilder/Nagel.png" alt="Beispielbild eines Nagels"><span class="object-name">Nagel</span></div>
-            <div class="object"><img src="Bilder/Schraube.png" alt="Beispielbild einer Schraube"><span class="object-name">Schraube</span></div>
-            <div class="object object-empty" aria-label="Kein Objekt"><span aria-hidden="true">∅</span><span class="object-name">Leer · kein Objekt</span></div>
+        <section class="card examples">
+          <h2 class="section-title">Beispiele</h2>
+          <div class="examples-grid">
+            <figure class="example"><img src="Bilder/Nagel.png" alt="Nagel"><figcaption class="caption">Nagel</figcaption></figure>
+            <figure class="example"><img src="Bilder/Schraube.png" alt="Schraube"><figcaption class="caption">Schraube</figcaption></figure>
+            <figure class="example empty"><span>∅</span><figcaption class="caption">Leer · kein Objekt</figcaption></figure>
           </div>
         </section>
-      </div>
-    </section>
+      </aside>
+    </div>
 
   </main>
 
@@ -333,7 +313,7 @@
       const MODEL_URL = "../Das%20Modell/";
       const CONFIDENCE_THRESHOLD = 0.8;
       const video = document.getElementById("camera-feed");
-      const cameraFrame = document.querySelector(".camera-frame");
+      const cameraFrame = document.getElementById("camera-frame");
       const cropOverlay = document.getElementById("crop-overlay");
       const cropCanvas = document.createElement("canvas");
       const cropContext = cropCanvas.getContext("2d");
@@ -364,8 +344,6 @@
         document.getElementById(key + "-value").textContent = percent + " %";
         const fill = document.getElementById(key + "-fill");
         fill.style.width = percent + "%";
-        const track = fill.parentElement;
-        track.setAttribute("aria-valuenow", String(percent));
       }
 
       function updateResult(predictions) {
@@ -373,7 +351,7 @@
         const screw = predictions.find((item) => item.className.toLowerCase() === "schraube");
         const empty = predictions.find((item) => ["warten auf teil", "leer", "kein objekt"].includes(item.className.trim().toLowerCase()));
         if (!nail || !screw || !empty) {
-          throw new Error("Das Modell muss die Klassen „Nagel“, „Schraube“ und „Warten auf Teil“ enthalten.");
+          throw new Error("Das Modell benötigt die Klassen „Nagel“, „Schraube“ und „Warten auf Teil“.");
         }
 
         setProbability("nail", nail.probability);
@@ -446,10 +424,10 @@
 
         try {
           if (!window.isSecureContext) {
-            throw new Error("Die Kamera braucht eine sichere Verbindung. Öffne die Seite über localhost (z. B. mit VS Code Live Server) oder HTTPS.");
+            throw new Error("Für den Kamerazugriff muss die Seite über HTTPS oder localhost geöffnet sein.");
           }
           if (!window.tmImage) {
-            throw new Error("Das KI-Script konnte nicht geladen werden. Prüfe deine Internetverbindung und lade die Seite erneut.");
+            throw new Error("Das Erkennungsmodell konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.");
           }
 
           if (!model) {
@@ -503,13 +481,12 @@
         if (!errorMessage.classList.contains("visible")) {
           verdict.textContent = "Warte auf Kamera";
           verdict.classList.remove("confident", "uncertain");
-          document.getElementById("nail-value").textContent = "— %";
-          document.getElementById("screw-value").textContent = "— %";
-          document.getElementById("empty-value").textContent = "— %";
+          document.getElementById("nail-value").textContent = "";
+          document.getElementById("screw-value").textContent = "";
+          document.getElementById("empty-value").textContent = "";
           document.getElementById("nail-fill").style.width = "0";
           document.getElementById("screw-fill").style.width = "0";
           document.getElementById("empty-fill").style.width = "0";
-          document.querySelectorAll(".track").forEach((track) => track.setAttribute("aria-valuenow", "0"));
         }
       }
 
