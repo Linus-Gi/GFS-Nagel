@@ -7,15 +7,10 @@
   <title>Schraube oder Nagel?</title>
   <style>
     :root {
-      color-scheme: dark;
       --bg: #898989;
       --surface: #191a18;
-      --surface-raised: #20211f;
-      --line: #30312e;
-      --text: #f1f0eb;
-      --muted: #969891;
+      --text: rgb(255, 255, 255);
       --accent: #b8c8d2;
-      --accent-strong: #18232b;
       --pink: #f5a9dc;
     }
 
@@ -26,7 +21,6 @@
       min-height: 100vh;
       margin: 0;
       background: var(--bg);
-      color: #202124;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       letter-spacing: -.015em;
     }
@@ -39,15 +33,9 @@
       padding: 30px 0 24px;
     }
 
-    .status {
-      display: flex;
-      align-items: center;
-    }
-
     .intro { max-width: 600px; margin-bottom: 30px; }
     .eyebrow {
       margin: 0 0 14px;
-      color: var(--accent-strong);
       font-size: 11px;
       font-weight: 700;
       letter-spacing: .14em;
@@ -65,7 +53,6 @@
     .intro-copy {
       max-width: 435px;
       margin: 17px 0 0;
-      color: #202124;
       font-size: 15px;
       line-height: 1.65;
     }
@@ -77,8 +64,6 @@
     }
 
     .card {
-      overflow: hidden;
-      border: 1px solid var(--line);
       background: var(--surface);
       color: var(--text);
     }
@@ -113,9 +98,8 @@
       top: -23px;
       right: 0;
       padding: 4px 7px;
-      border: 1px solid rgba(184, 200, 210, .35);
       background: rgba(16, 17, 15, .82);
-      color: var(--accent);
+      color: var(--text);
       content: "ERKENNUNGSBEREICH";
       font-size: 9px;
       font-weight: 700;
@@ -124,14 +108,15 @@
 
     .status {
       position: absolute;
+      display: flex;
+      align-items: center;
       z-index: 2;
       top: 13px;
       left: 13px;
       gap: 7px;
       padding: 7px 10px;
-      border: 1px solid rgba(255,255,255,.13);
       background: #10110f;
-      color: #e5e6df;
+      color: var(--text);
       font-size: 11px;
     }
 
@@ -140,8 +125,6 @@
       height: 7px;
       background: #777a72;
     }
-    .status.active .status-dot { background: var(--accent); }
-
     .actions {
       display: flex;
       align-items: center;
@@ -153,38 +136,28 @@
     .button {
       min-height: 40px;
       padding: 0 15px;
-      border: 1px solid var(--line);
-      background: var(--surface-raised);
-      color: var(--text);
+      border: none;
+      background: var(--accent);
+      color: rgb(0, 0, 0);
       cursor: pointer;
       font-size: 12px;
       font-weight: 650;
     }
-    .button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .button:disabled { cursor: not-allowed; opacity: .45; }
-    .button.primary { border-color: var(--accent); background: var(--accent); color: #171912; }
-
-    .side { display: grid; grid-template-rows: 1fr auto; gap: 14px; }
+    .button:disabled { cursor: not-allowed; }
     .results { padding: 21px; }
     .section-title { margin: 0; font-size: 21px; font-weight: 580; letter-spacing: -.04em; }
     .verdict {
       display: flex;
       min-height: 90px;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
       margin: 17px 0 20px;
       padding: 15px;
-      border: 1px solid #34362f;
       background: #1e201b;
     }
     .verdict-value { font-size: 25px; font-weight: 650; letter-spacing: -.05em; }
-    .verdict-value.uncertain { color: var(--pink); }
-    .verdict-value.confident { color: var(--accent); }
-
     .scores { display: grid; gap: 13px; }
     .score-label { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 12px; }
-    .score-label span:last-child { color: #c7c8c1; font-variant-numeric: tabular-nums; }
+    .score-label span:last-child { color: var(--text); font-variant-numeric: tabular-nums; }
     .track { height: 5px; overflow: hidden; background: #33342f; }
     .fill { width: 0; height: 100%; }
     .fill.nail { background: var(--pink); }
@@ -193,54 +166,14 @@
     .hint {
       margin: 16px 0 0;
       padding-top: 13px;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
+      color: var(--text);
       font-size: 11px;
       line-height: 1.5;
     }
 
-    .examples { padding: 17px; }
-    .examples .section-title { margin-bottom: 13px; }
-    .examples-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .example {
-      position: relative;
-      height: 105px;
-      overflow: hidden;
-      border: 1px solid #343530;
-      background: #282925;
-    }
-    .example img { width: 100%; height: 100%; object-fit: cover; opacity: .72; }
-    .example.empty {
-      display: grid;
-      place-items: center;
-      color: var(--accent);
-      font-size: 28px;
-    }
-    .empty .caption { color: var(--text); font-size: 10px; }
-    .caption {
-      position: absolute;
-      right: 7px;
-      bottom: 7px;
-      left: 7px;
-      padding: 6px 8px;
-      border: 1px solid rgba(255,255,255,.13);
-      background: rgba(16,17,15,.75);
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    .error {
-      display: none;
-      margin: 12px 3px 0;
-      color: var(--pink);
-      font-size: 12px;
-      line-height: 1.5;
-    }
-    .error.visible { display: block; }
     @media (max-width: 760px) {
       .page { width: min(100% - 28px, 560px); padding-top: 19px; }
       .layout { grid-template-columns: 1fr; }
-      .side { grid-template-rows: auto auto; }
       .frame { min-height: min(62vh, 430px); }
       .actions { justify-content: stretch; }
       .actions .button { flex: 1; }
@@ -252,7 +185,7 @@
   <main class="page">
     <header class="intro">
       <p class="eyebrow">GFS von Leon und Linus</p>
-      <h1 id="page-title">Nagel oder<br>Schraube?</h1>
+      <h1>Nagel oder<br>Schraube?</h1>
       <p class="intro-copy">Zeig der Kamera einen Nagel oder eine Schraube. Die Erkennung läuft live.</p>
     </header>
 
@@ -264,44 +197,30 @@
           <div class="status" id="live-label"><span class="status-dot"></span><span id="live-text">Kamera aus</span></div>
         </div>
         <div class="actions">
-          <button class="button primary" id="start-button" type="button">Kamera starten</button>
-          <button class="button" id="stop-button" type="button" disabled>Kamera stoppen</button>
+          <button class="button" id="start-button" type="button">Kamera starten</button>
+          <button class="button" id="stop-button" type="button">Kamera stoppen</button>
         </div>
-        <p class="error" id="error-message"></p>
       </div>
 
-      <aside class="side">
-        <section class="card results">
-          <h2 class="section-title">Erkennung</h2>
-          <div class="verdict">
-            <strong class="verdict-value" id="verdict">Warte auf Kamera</strong>
-          </div>
-          <div class="scores">
-            <section class="score">
-              <div class="score-label"><span>Nagel</span><span id="nail-value"></span></div>
-              <div class="track"><div class="fill nail" id="nail-fill"></div></div>
-            </section>
-            <section class="score">
-              <div class="score-label"><span>Schraube</span><span id="screw-value"></span></div>
-              <div class="track"><div class="fill screw" id="screw-fill"></div></div>
-            </section>
-            <section class="score">
-              <div class="score-label"><span>Leer</span><span id="empty-value"></span></div>
-              <div class="track"><div class="fill empty" id="empty-fill"></div></div>
-            </section>
-          </div>
-          <p class="hint">Bei mehr als 80 % Sicherheit gilt die Erkennung als sicher.</p>
-        </section>
-
-        <section class="card examples">
-          <h2 class="section-title">Beispiele</h2>
-          <div class="examples-grid">
-            <figure class="example"><img src="Bilder/Nagel.png" alt="Nagel"><figcaption class="caption">Nagel</figcaption></figure>
-            <figure class="example"><img src="Bilder/Schraube.png" alt="Schraube"><figcaption class="caption">Schraube</figcaption></figure>
-            <figure class="example empty"><span>∅</span><figcaption class="caption">Leer · kein Objekt</figcaption></figure>
-          </div>
-        </section>
-      </aside>
+      <section class="card results">
+        <h2 class="section-title">Erkennung</h2>
+        <div class="verdict"><strong class="verdict-value" id="verdict"></strong></div>
+        <div class="scores">
+          <section class="score">
+            <div class="score-label"><span>Nagel</span><span id="nail-value"></span></div>
+            <div class="track"><div class="fill nail" id="nail-fill"></div></div>
+          </section>
+          <section class="score">
+            <div class="score-label"><span>Schraube</span><span id="screw-value"></span></div>
+            <div class="track"><div class="fill screw" id="screw-fill"></div></div>
+          </section>
+          <section class="score">
+            <div class="score-label"><span>Leer</span><span id="empty-value"></span></div>
+            <div class="track"><div class="fill empty" id="empty-fill"></div></div>
+          </section>
+        </div>
+        <p class="hint">Bei mehr als 80 % Sicherheit gilt die Erkennung als sicher.</p>
+      </section>
     </div>
 
   </main>
@@ -319,25 +238,13 @@
       const cropContext = cropCanvas.getContext("2d");
       const startButton = document.getElementById("start-button");
       const stopButton = document.getElementById("stop-button");
-      const liveLabel = document.getElementById("live-label");
       const liveText = document.getElementById("live-text");
-      const errorMessage = document.getElementById("error-message");
       const verdict = document.getElementById("verdict");
       let model;
       let stream;
       let running = false;
-      let predicting = false;
+      let starting = false;
       let generation = 0;
-
-      function showError(message) {
-        errorMessage.textContent = message;
-        errorMessage.classList.add("visible");
-      }
-
-      function clearError() {
-        errorMessage.textContent = "";
-        errorMessage.classList.remove("visible");
-      }
 
       function setProbability(key, probability) {
         const percent = Math.round(probability * 100);
@@ -350,10 +257,6 @@
         const nail = predictions.find((item) => item.className.toLowerCase() === "nagel");
         const screw = predictions.find((item) => item.className.toLowerCase() === "schraube");
         const empty = predictions.find((item) => ["warten auf teil", "leer", "kein objekt"].includes(item.className.trim().toLowerCase()));
-        if (!nail || !screw || !empty) {
-          throw new Error("Das Modell benötigt die Klassen „Nagel“, „Schraube“ und „Warten auf Teil“.");
-        }
-
         setProbability("nail", nail.probability);
         setProbability("screw", screw.probability);
         setProbability("empty", empty.probability);
@@ -361,8 +264,6 @@
         const isConfident = winner.probability > CONFIDENCE_THRESHOLD;
         const winnerLabel = winner === empty ? "Leer" : winner.className;
         verdict.textContent = isConfident ? winnerLabel : "Unsicher";
-        verdict.classList.toggle("confident", isConfident);
-        verdict.classList.toggle("uncertain", !isConfident);
       }
 
       function getDetectionCrop() {
@@ -398,17 +299,12 @@
       async function predictLoop(runId) {
         if (!running || runId !== generation) return;
 
-        if (!predicting && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-          predicting = true;
+        if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
           try {
             updateResult(await model.predict(getDetectionCrop()));
-          } catch (error) {
-            running = false;
-            showError("Die Erkennung ist fehlgeschlagen: " + error.message);
+          } catch {
             stopCamera();
             return;
-          } finally {
-            predicting = false;
           }
         }
 
@@ -418,49 +314,48 @@
       }
 
       async function startCamera() {
-        clearError();
-        startButton.disabled = true;
+        if (starting || running) return;
+
+        starting = true;
+        const runId = ++generation;
         liveText.textContent = "Modell lädt …";
 
         try {
           if (!window.isSecureContext) {
-            throw new Error("Für den Kamerazugriff muss die Seite über HTTPS oder localhost geöffnet sein.");
-          }
-          if (!window.tmImage) {
-            throw new Error("Das Erkennungsmodell konnte nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.");
+            stopCamera();
+            return;
           }
 
           if (!model) {
             model = await window.tmImage.load(MODEL_URL + "model.json", MODEL_URL + "metadata.json");
           }
+          if (runId !== generation) return;
 
-          stream = await navigator.mediaDevices.getUserMedia({
+          const cameraStream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: { ideal: "environment" } },
             audio: false
           });
+          if (runId !== generation) {
+            cameraStream.getTracks().forEach((track) => track.stop());
+            return;
+          }
+
+          stream = cameraStream;
           video.srcObject = stream;
           await video.play();
+          if (runId !== generation) return;
+
           video.hidden = false;
           cropOverlay.hidden = false;
           positionCropOverlay();
           running = true;
-          generation += 1;
-          liveLabel.classList.add("active");
           liveText.textContent = "Live";
-          startButton.disabled = true;
           stopButton.disabled = false;
-          predictLoop(generation);
-        } catch (error) {
-          stopCamera();
-          const message = error.name === "NotAllowedError"
-            ? "Der Kamerazugriff wurde blockiert. Erlaube den Zugriff im Browser und versuche es erneut."
-            : error.name === "NotFoundError"
-              ? "Es wurde keine Kamera gefunden."
-              : error.message || "Kamera oder Modell konnten nicht gestartet werden.";
-          showError(message);
-          liveText.textContent = "Kamera aus";
+          predictLoop(runId);
+        } catch {
+          if (runId === generation) stopCamera();
         } finally {
-          if (!running) startButton.disabled = false;
+          starting = false;
         }
       }
 
@@ -474,28 +369,20 @@
         video.srcObject = null;
         video.hidden = true;
         cropOverlay.hidden = true;
-        liveLabel.classList.remove("active");
         liveText.textContent = "Kamera aus";
-        startButton.disabled = false;
         stopButton.disabled = true;
-        if (!errorMessage.classList.contains("visible")) {
-          verdict.textContent = "Warte auf Kamera";
-          verdict.classList.remove("confident", "uncertain");
-          document.getElementById("nail-value").textContent = "";
-          document.getElementById("screw-value").textContent = "";
-          document.getElementById("empty-value").textContent = "";
-          document.getElementById("nail-fill").style.width = "0";
-          document.getElementById("screw-fill").style.width = "0";
-          document.getElementById("empty-fill").style.width = "0";
-        }
+        verdict.textContent = "";
+        document.getElementById("nail-value").textContent = "";
+        document.getElementById("screw-value").textContent = "";
+        document.getElementById("empty-value").textContent = "";
+        document.getElementById("nail-fill").style.width = "0";
+        document.getElementById("screw-fill").style.width = "0";
+        document.getElementById("empty-fill").style.width = "0";
       }
 
       window.addEventListener("resize", positionCropOverlay);
       startButton.addEventListener("click", startCamera);
-      stopButton.addEventListener("click", () => {
-        clearError();
-        stopCamera();
-      });
+      stopButton.addEventListener("click", stopCamera);
       window.addEventListener("pagehide", stopCamera);
     })();
   </script>
